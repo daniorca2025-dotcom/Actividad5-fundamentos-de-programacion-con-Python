@@ -1,0 +1,123 @@
+import os
+
+archivo = "contactos.txt"
+
+while True:
+    print("\n========= AGENDA =========")
+    print("1. Agregar contacto")
+    print("2. Mostrar contactos")
+    print("3. Buscar contacto")
+    print("4. Eliminar contacto")
+    print("5. Salir")
+
+    try:
+        opcion = int(input("Seleccione una opcion: "))
+    except ValueError:
+        print("Error: debe ingresar un numero.")
+        continue
+
+    if opcion == 1:
+        nombre = input("Ingrese el nombre: ").strip()
+
+        if nombre == "":
+            print("Error: el nombre no puede estar vacio.")
+        else:
+            telefono = input("Ingrese el telefono: ").strip()
+
+            if telefono == "":
+                print("Error: el telefono no puede estar vacio.")
+            elif not telefono.isdigit():
+                print("Error: el telefono debe contener unicamente numeros.")
+            else:
+                try:
+                    with open(archivo, "a") as f:
+                        f.write(nombre + "," + telefono + "\n")
+
+                    print("Contacto guardado correctamente.")
+
+                except Exception:
+                    print("Ocurrio un error al guardar el contacto.")
+
+    elif opcion == 2:
+        try:
+            with open(archivo, "r") as f:
+                contactos = f.readlines()
+
+            if len(contactos) == 0:
+                print("No hay contactos guardados.")
+            else:
+                print("\n--- CONTACTOS ---")
+
+                for contacto in contactos:
+                    datos = contacto.strip().split(",")
+
+                    print("Nombre:", datos[0])
+                    print("Telefono:", datos[1])
+                    print("----------------")
+
+        except FileNotFoundError:
+            print("El archivo de contactos todavia no existe.")
+
+    elif opcion == 3:
+        nombre = input("Ingrese el nombre que desea buscar: ").strip()
+
+        if nombre == "":
+            print("Error: el nombre no puede estar vacio.")
+        else:
+            encontrado = False
+
+            try:
+                with open(archivo, "r") as f:
+                    for contacto in f:
+                        datos = contacto.strip().split(",")
+
+                        if datos[0].lower() == nombre.lower():
+                            print("\nContacto encontrado:")
+                            print("Nombre:", datos[0])
+                            print("Telefono:", datos[1])
+                            encontrado = True
+
+                if encontrado == False:
+                    print("El contacto no existe.")
+
+            except FileNotFoundError:
+                print("El archivo de contactos todavia no existe.")
+
+    elif opcion == 4:
+        nombre = input("Ingrese el nombre que desea eliminar: ").strip()
+
+        if nombre == "":
+            print("Error: el nombre no puede estar vacio.")
+        else:
+            encontrado = False
+
+            try:
+                with open(archivo, "r") as f:
+                    contactos = f.readlines()
+
+                with open("temporal.txt", "w") as temporal:
+                    for contacto in contactos:
+                        datos = contacto.strip().split(",")
+
+                        if datos[0].lower() == nombre.lower():
+                            encontrado = True
+                        else:
+                            temporal.write(contacto)
+
+                os.remove(archivo)
+                os.rename("temporal.txt", archivo)
+
+                if encontrado:
+                    print("Contacto eliminado correctamente.")
+                else:
+                    print("El contacto no existe.")
+
+            except FileNotFoundError:
+                print("El archivo de contactos todavia no existe.")
+
+    elif opcion == 5:
+        print("Programa finalizado.")
+        break
+
+    else:
+        print("Error: la opcion seleccionada no existe.")
